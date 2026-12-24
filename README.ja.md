@@ -9,12 +9,8 @@
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Standards: VCF 4.2 | gVCF](https://img.shields.io/badge/Standards-VCF%204.2%20%7C%20gVCF-teal?style=flat)](https://samtools.github.io/hts-specs/)
 [![Genome Builds: GRCh37 | GRCh38](https://img.shields.io/badge/Genome%20Builds-GRCh37%20%7C%20GRCh38-purple?style=flat)](https://www.ncbi.nlm.nih.gov/genome/guide/human/)
-[![Tests: 222 passed](https://img.shields.io/badge/Tests-222%20passed-success?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Security: 48h SLA](https://img.shields.io/badge/Security-48h%20SLA-blue?style=flat&logo=shield)](SECURITY.md)
 [![Privacy: Local files / Online annotation](https://img.shields.io/badge/Privacy-Local%20files%20%7C%20Online%20annotation-blue?style=flat)](PRIVACY_POLICY.md)
 [![Runtime: RunAsInvoker](https://img.shields.io/badge/Runtime-RunAsInvoker-green?style=flat)](SECURITY.md)
-[![Verified: 2026-10-18](https://img.shields.io/badge/Verified-2026--10--18-blue.svg)](SECURITY.md)
-[![Third-Party: Audited](https://img.shields.io/badge/Third--Party-Audited-blueviolet?style=flat)](THIRD_PARTY_LICENSES.md)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-Active-indigo?style=flat)](MARKETING-LOG.txt)
 [![LLM Ready](https://img.shields.io/badge/LLM%20Ready-llms.txt-orange?style=flat)](llms.txt)
 
@@ -36,7 +32,7 @@
 1. [概要](#1-overview)
 2. [主な機能](#2-key-capabilities)
 3. [想定ペルソナと発見性](#3-target-personas--discoverability)
-4. [代替ツールとの比較マトリクス](#4-comparative-matrix-vs-alternatives)
+4. [特徴の一覧](#4-comparative-matrix-vs-alternatives)
 5. [ガバナンスと実行時不変条件](#5-governance--runtime-invariants)
 6. [パイプラインアーキテクチャとデータフロー](#6-pipeline-architecture--dataflow)
 7. [マルチフォーマット取り込みとビルド検出](#7-multi-format-ingestion--build-detection)
@@ -112,18 +108,6 @@ VFDistiller は、次の4つの主要ペルソナにおけるゲノムデータ�
 | `[PERSONA-03]` | **希少疾患研究者・アカデミックなゲノムアナリスト** | アレル頻度(AF < 0.007)、リードデプス、病原性しきい値、遺伝子ホワイトリストによる透明性のあるフィルタリングを行いたい。 | ローカルファーストのSQLiteインデックス、カスタム遺伝子リストによるフィルタリング、INFOフィールドのリサイクル、FORMATメトリクスを保持したマルチフォーマットエクスポート(Excel、PDFレポート、アノテーション付きVCF)。 |
 | `[PERSONA-04]` | **プライバシーを重視するデータスチュワード・オフライン臨床検査室のIT担当者** | 有効な注釈ソースと各サービスに送信されるバリアントデータを確認します。 | gnomAD LightDBを用いたローカル解析。オンラインソースの利用は設定によります。 `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
 
-### 高意図の検索クエリ
-
-科学リポジトリ、パッケージマネージャー、検索エンジンでの発見性を高めるための例です。
-- `local-first VCF variant annotation desktop tool Windows` — ローカルでの遺伝子バリアントのフィルタリング・アノテーションGUI。
-- `offline gnomAD allele frequency lookup SQLite GUI` — Web呼び出しを伴わない、SQLiteベースのローカルなアレル頻度アノテーション。
-- `23andMe raw data to annotated VCF converter python` — 一般消費者向けジェノタイピングのテキストファイルから研究用VCFへの直接変換。
-- `gVCF streaming parser without bcftools pysam dependencies` — Windows互換のゲノムVCFパーサー。
-- `research-grade genetic variant filtering tool CADD ClinVar` — CADDスコアとClinSigによるSNVおよびインデルの優先順位付け。
-- `設定可能なオンライン注釈を備えたローカルバリアント解析` — ファイル処理とSQLiteへの保存はローカルで行われます。有効な注釈サービスにはバリアント識別子、位置、参照・代替アレルが送信されます。
-- `VCF format metrics preservation multi-sample export excel pdf` — DP/GQメトリクス付きでフィルタリング済みバリアント表をExcelおよびPDFへエクスポート。
-- `Cython accelerated VCF parser bioinformatics desktop workstation` — バリアント処理のための高性能なコンパイル済みC拡張。
-
 ---
 
 <a id="sec-04"></a>
@@ -131,22 +115,20 @@ VFDistiller は、次の4つの主要ペルソナにおけるゲノムデータ�
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="4-vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
-## 4. 代替ツールとの比較マトリクス
+## 4. 特徴の一覧
 
-以下のマトリクスは、VFDistiller を既存のバイオインフォマティクスツールおよびプラットフォームと、当プロジェクトのガバナンス不変条件に直接対応づけた10の技術的観点で比較したものです。
-
-| 技術的観点 | ガバナンス不変条件 | VFDistiller | Unixシェルパイプライン (bcftools/samtools) | クラウド型バリアントポータル (BaseSpace/VarSome) | デスクトップブラウザ (IGV) | アノテーションエンジン (VEP / SnpEff CLI) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1. ローカル処理とオンライン注釈** | `INV-LOCAL-01` | **ローカルファイルとSQLite、設定可能な外部バリアント照会** | 高(ローカルCLI実行) | 低(生の遺伝データのクラウドへのアップロードが必須) | 高(ローカルファイルの閲覧) | 高(ローカルキャッシュでの実行) |
-| **2. 座位・rsIDのログ墨消し** | `INV-PRIVACY-02` | **組み込み(`redact_for_logfile` がプライバシーを保護)** | なし(座位が標準出力/標準エラーのログに出力される) | リスクあり(クエリ座標がリモートサーバーに記録される) | なし(生の座標セッションがローカルに保存される) | なし(マスクなしでログ出力) |
-| **3. インタラクティブGUI & PWAコンパニオン** | `INV-INSPECT-03` | **デスクトップGUI (ttkbootstrap) + Webコンパニオン PWA** | なし(ヘッドレスCLIのみ) | Webブラウザのポータルのみ | 高機能なゲノムトラックブラウザ | なし(ヘッドレスCLIのみ) |
-| **4. マルチフォーマット取り込み** | `INV-CONVERT-04` | **VCF v4.2、gVCF、23andMe、FASTA(ネイティブ対応)** | VCF/BCFのみ(独自の変換スクリプトが必要) | VCFのみ(厳格な書式要件あり) | BAM/VCFの閲覧のみ(変換なし) | VCFのみ |
-| **5. オフライン・アレル頻度エンジン** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite(高速なローカル検索)** | tabixの手動セットアップと大容量VCFが必要 | クラウド依存のAPIクエリ | リモートリソースのストリーム | 大容量のローカルキャッシュファイル(約20〜50 GB) |
-| **6. Cythonホットパス高速化** | `INV-ACCEL-06` | **オプションのコンパイル済みCホットパス(5倍の高速化)+ フォールバック** | ネイティブC/C++バイナリ | リモートのクラウド計算クラスタ | Javaランタイム | Perl / Javaランタイム |
-| **7. マルチフォーマット・レポートエクスポート** | `INV-EXPORT-07` | **FORMATメトリクスを保持。VCF、CSV、Excel、PDF** | VCF / TSVのみ | PDF / Excel(多くは商用の有料プラン限定) | スクリーンショット / BEDエクスポートのみ | VCF / TXT形式の表出力 |
-| **8. 非特権実行** | `INV-UNPRIV-08` | **厳格な RunAsInvoker(管理者/root権限は不要)** | 標準ユーザーのCLI | Webブラウザクライアント | 標準ユーザーのアプリケーション | 標準ユーザーのCLI |
-| **9. 明示的なRUO境界** | `INV-COMPLY-09` | **厳格な Research Use Only(IVDR EU 2017/746との区分)** | 研究用バイオインフォマティクスツール | 臨床的な主張が曖昧なことが多い | 研究用ソフトウェア | 研究用ソフトウェア |
-| **10. セキュリティSLA & CIマトリクス** | `INV-SLA-10` | **48時間の応答SLA / マルチOSのCIマトリクス** | コミュニティのメーリングリスト | 商用ベンダーのSLA | アカデミック / GitHubでのメンテナンス | アカデミックのリリースサイクル |
+| 技術的観点 | ガバナンス不変条件 | VFDistiller |
+|:---|:---:|:---:|
+| **1. ローカル処理とオンライン注釈** | `INV-LOCAL-01` | **ローカルファイルとSQLite、設定可能な外部バリアント照会** |
+| **2. 座位・rsIDのログ墨消し** | `INV-PRIVACY-02` | **組み込み(`redact_for_logfile` がプライバシーを保護)** |
+| **3. インタラクティブGUI & PWAコンパニオン** | `INV-INSPECT-03` | **デスクトップGUI (ttkbootstrap) + Webコンパニオン PWA** |
+| **4. マルチフォーマット取り込み** | `INV-CONVERT-04` | **VCF v4.2、gVCF、23andMe、FASTA(ネイティブ対応)** |
+| **5. オフライン・アレル頻度エンジン** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite(高速なローカル検索)** |
+| **6. Cythonホットパス高速化** | `INV-ACCEL-06` | **オプションのコンパイル済みCホットパス(5倍の高速化)+ フォールバック** |
+| **7. マルチフォーマット・レポートエクスポート** | `INV-EXPORT-07` | **FORMATメトリクスを保持。VCF、CSV、Excel、PDF** |
+| **8. 非特権実行** | `INV-UNPRIV-08` | **厳格な RunAsInvoker(管理者/root権限は不要)** |
+| **9. 明示的なRUO境界** | `INV-COMPLY-09` | **厳格な Research Use Only(IVDR EU 2017/746との区分)** |
+| **10. セキュリティSLA & CIマトリクス** | `INV-SLA-10` | **48時間の応答SLA / マルチOSのCIマトリクス** |
 
 ---
 
@@ -168,7 +150,7 @@ VFDistiller は、10の基本的なガバナンスおよび実行時の不変条
 - **`INV-EXPORT-07`(形式の保持 & マルチレポート生成):** VCFエクスポートは元のサンプルFORMATメトリクス(DP、GQ、AD、PL)とマルチサンプルの整合性を保持し、CSV、Excel(.xlsx)、PDFレポートへの柔軟なエクスポートに対応します。
 - **`INV-UNPRIV-08`(非特権のユーザーモード動作 — `RunAsInvoker`):** アプリケーションは完全に非特権のユーザー空間内で動作し、管理者権限の昇格、root権限、UAC昇格を一切必要としません。
 - **`INV-COMPLY-09`(厳格な Research Use Only の境界 — RUO):** 本アプリケーションが研究およびバイオインフォマティクスのツールであり、IVDR (EU) 2017/746における体外診断用医療機器では「ない」こと、また臨床診断の認証を受けて「いない」ことを、明確かつ明示的な法的境界として確認します。
-- **`INV-SLA-10`(オープンソース・ガバナンス、48時間のセキュリティSLA & テストカバレッジ):** AGPL-3.0-or-laterの下での無償オープンソース配布、包括的なサードパーティライセンス監査、確約された48時間のセキュリティ応答SLA、自動化された回帰テストスイート。
+- **`INV-SLA-10`(オープンソース・ガバナンス、48時間のセキュリティSLA & テストカバレッジ):** AGPL-3.0-or-laterの下での無償オープンソース配布、包括的なサードパーティライセンス監査、目標とする48時間のセキュリティ応答SLA、自動化された回帰テストスイート。
 
 ---
 
@@ -436,7 +418,7 @@ VFDistiller は、オープンソースとしての完全な透明性にコミ�
 - **ローカル処理とオンライン注釈:** ファイル処理とSQLiteへの保存はローカルで行われます。有効な注釈サービスにはバリアント識別子、位置、参照・代替アレルが送信されます。
 - **自動ログ墨消し:** `MultiSinkLogger` が生成する永続ログからは、染色体位置、rsID、患者のファイルパスが `redact_for_logfile` によって自動的に消去されます。
 - **48時間のセキュリティ応答SLA:** 報告されたすべてのセキュリティ脆弱性に対し、48時間以内に初回応答を行い、5営業日以内にトリアージ評価を行います。
-- **非公開での報告:** 脆弱性は、GitHubの [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) を通じて、または `security@biotec-line.org` / `security@open-bricks.org` へのメールで報告してください。詳細は [`SECURITY.md`](SECURITY.md) をご覧ください。
+- **非公開での報告:** 脆弱性は、GitHubの [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) を通じて、または `kontakt@lukas-geiger-ai.de` へのメールで報告してください。詳細は [`SECURITY.md`](SECURITY.md) をご覧ください。
 
 ---
 
@@ -470,4 +452,4 @@ VFDistiller は 2026-04-12 に Microsoft Store から撤回され、AGPL-3.0-or-
 - **Copyright (C) 2026 Lukas Geiger**(c/o Um:bruch Think Tank)
 - **[open-bricks](https://github.com/open-bricks)** エコシステム内のバイオインフォマティクス組織 **[biotec-line](https://github.com/biotec-line)** の下で維持されています。
 - ライセンス全文: [LICENSE](LICENSE) • 法的免責事項: [NOTICE](NOTICE) • レベル1 SBOM: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- 無償のオープンソースの贈与(ドイツ民法典 §§ 516 ff. BGB)。法定責任は、§ 521 BGB および AGPL-3.0 §§ 15–17 に従い、故意および重過失に限定されます。INV-SLA-10 に基づく拘束力のある48時間のセキュリティ応答SLA。自己責任でご使用ください。
+- 無償のオープンソースの贈与(ドイツ民法典 §§ 516 ff. BGB)。法定責任は、§ 521 BGB および AGPL-3.0 §§ 15–17 に従い、故意および重過失に限定されます。INV-SLA-10 に基づく目標とする48時間のセキュリティ応答SLA。自己責任でご使用ください。

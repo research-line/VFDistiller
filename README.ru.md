@@ -9,12 +9,8 @@
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Standards: VCF 4.2 | gVCF](https://img.shields.io/badge/Standards-VCF%204.2%20%7C%20gVCF-teal?style=flat)](https://samtools.github.io/hts-specs/)
 [![Genome Builds: GRCh37 | GRCh38](https://img.shields.io/badge/Genome%20Builds-GRCh37%20%7C%20GRCh38-purple?style=flat)](https://www.ncbi.nlm.nih.gov/genome/guide/human/)
-[![Tests: 222 passed](https://img.shields.io/badge/Tests-222%20passed-success?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Security: 48h SLA](https://img.shields.io/badge/Security-48h%20SLA-blue?style=flat&logo=shield)](SECURITY.md)
 [![Privacy: Local files / Online annotation](https://img.shields.io/badge/Privacy-Local%20files%20%7C%20Online%20annotation-blue?style=flat)](PRIVACY_POLICY.md)
 [![Runtime: RunAsInvoker](https://img.shields.io/badge/Runtime-RunAsInvoker-green?style=flat)](SECURITY.md)
-[![Verified: 2026-10-18](https://img.shields.io/badge/Verified-2026--10--18-blue.svg)](SECURITY.md)
-[![Third-Party: Audited](https://img.shields.io/badge/Third--Party-Audited-blueviolet?style=flat)](THIRD_PARTY_LICENSES.md)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-Active-indigo?style=flat)](MARKETING-LOG.txt)
 [![LLM Ready](https://img.shields.io/badge/LLM%20Ready-llms.txt-orange?style=flat)](llms.txt)
 
@@ -36,7 +32,7 @@
 1. [Обзор](#1-overview)
 2. [Ключевые возможности](#2-key-capabilities)
 3. [Целевые персоны и обнаружимость](#3-target-personas--discoverability)
-4. [Сравнительная матрица с альтернативами](#4-comparative-matrix-vs-alternatives)
+4. [Свойства в обзоре](#4-comparative-matrix-vs-alternatives)
 5. [Управление и инварианты времени выполнения](#5-governance--runtime-invariants)
 6. [Архитектура конвейера и потоки данных](#6-pipeline-architecture--dataflow)
 7. [Приём данных в нескольких форматах и определение сборки](#7-multi-format-ingestion--build-detection)
@@ -112,18 +108,6 @@ VFDistiller разработан для решения задач фильтра
 | `[PERSONA-03]` | **Исследователи редких заболеваний и академические геномные аналитики** | Прозрачная фильтрация по частотам аллелей (AF < 0.007), глубине прочтения, порогам патогенности и белым спискам генов. | Локальное индексирование SQLite, фильтрация по пользовательским спискам генов, повторное использование полей INFO и экспорт в нескольких форматах (Excel, PDF-отчёты, аннотированный VCF) с сохранением метрик FORMAT. |
 | `[PERSONA-04]` | **Специалисты по защите данных и ИТ-персонал офлайн-клинических лабораторий** | Проверяйте включённые источники аннотации и данные вариантов, отправляемые каждому сервису. | Локальный анализ с gnomAD LightDB; онлайн-источники зависят от настроек. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
 
-### Поисковые запросы с высоким намерением
-
-Для улучшения обнаружимости в научных репозиториях, менеджерах пакетов и поисковых системах:
-- `local-first VCF variant annotation desktop tool Windows` — Локальный GUI для фильтрации и аннотации генетических вариантов.
-- `offline gnomAD allele frequency lookup SQLite GUI` — Локальная аннотация частот аллелей на базе SQLite без обращений к веб-сервисам.
-- `23andMe raw data to annotated VCF converter python` — Прямая конвертация текстовых файлов потребительского генотипирования в исследовательский VCF.
-- `gVCF streaming parser without bcftools pysam dependencies` — Совместимый с Windows парсер геномных VCF.
-- `research-grade genetic variant filtering tool CADD ClinVar` — Приоритизация SNV и инделов по оценке CADD и ClinSig.
-- `локальный анализ вариантов с настраиваемой онлайн-аннотацией` — Обработка файлов и хранение в SQLite выполняются локально. Включённые сервисы аннотации получают идентификаторы вариантов, позиции и референсные/альтернативные аллели.
-- `VCF format metrics preservation multi-sample export excel pdf` — Экспорт отфильтрованных таблиц вариантов в Excel и PDF с метриками DP/GQ.
-- `Cython accelerated VCF parser bioinformatics desktop workstation` — Высокопроизводительные скомпилированные C-расширения для обработки вариантов.
-
 ---
 
 <a id="sec-04"></a>
@@ -131,22 +115,20 @@ VFDistiller разработан для решения задач фильтра
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="4-vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
-## 4. Сравнительная матрица с альтернативами
+## 4. Свойства в обзоре
 
-Приведённая ниже матрица сравнивает VFDistiller с существующими биоинформатическими инструментами и платформами по 10 техническим измерениям, напрямую сопоставленным с нашими инвариантами управления:
-
-| Техническое измерение | Инвариант управления | VFDistiller | Конвейеры Unix shell (bcftools/samtools) | Облачные порталы вариантов (BaseSpace/VarSome) | Настольные браузеры (IGV) | Движки аннотации (VEP / SnpEff CLI) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1. Локальная обработка и онлайн-аннотация** | `INV-LOCAL-01` | **Локальные файлы и SQLite; настраиваемые внешние запросы вариантов** | Высокая (локальное выполнение CLI) | Низкая (обязательная загрузка «сырых» генетических данных в облако) | Высокая (локальный просмотр файлов) | Высокая (выполнение с локальным кэшем) |
-| **2. Редактирование локусов и rsID в логах** | `INV-PRIVACY-02` | **Встроено (`redact_for_logfile` защищает конфиденциальность)** | Нет (локусы выводятся в stdout/stderr логи) | Риск (координаты запросов логируются на удалённых серверах) | Нет (сессии с «сырыми» координатами сохраняются локально) | Нет (логирование без маскирования) |
-| **3. Интерактивный GUI и компаньон PWA** | `INV-INSPECT-03` | **Настольный GUI (ttkbootstrap) + веб-компаньон PWA** | Нет (только CLI без интерфейса) | Только веб-портал в браузере | Богатый браузер геномных треков | Нет (только CLI без интерфейса) |
-| **4. Приём данных в нескольких форматах** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (нативно)** | Только VCF/BCF (требуются собственные скрипты конвертации) | Только VCF (строгие требования к форматированию) | Только просмотр BAM/VCF (без конвертации) | Только VCF |
-| **5. Офлайн-движок частот аллелей** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (быстрый локальный поиск)** | Требует ручной настройки tabix и больших VCF | API-запросы, зависящие от облака | Потоки удалённых ресурсов | Большие локальные файлы кэша (~20–50 ГБ) |
-| **6. Ускорение горячих путей с помощью Cython** | `INV-ACCEL-06` | **Необязательные скомпилированные C-горячие пути (ускорение 5x) + резервный режим** | Нативный бинарный файл C/C++ | Удалённый облачный вычислительный кластер | Среда выполнения Java | Среда выполнения Perl / Java |
-| **7. Экспорт отчётов в нескольких форматах** | `INV-EXPORT-07` | **Сохранение метрик FORMAT; VCF, CSV, Excel, PDF** | Только VCF / TSV | PDF / Excel (часто за коммерческой платной стеной) | Только экспорт скриншотов / BED | Табличный вывод VCF / TXT |
-| **8. Выполнение без повышенных привилегий** | `INV-UNPRIV-08` | **Строгий RunAsInvoker (права admin/root не требуются)** | CLI стандартного пользователя | Клиент веб-браузера | Приложение стандартного пользователя | CLI стандартного пользователя |
-| **9. Явная граница RUO** | `INV-COMPLY-09` | **Строго «Только для исследований» (разграничение по IVDR EU 2017/746)** | Исследовательские биоинформатические инструменты | Часто неоднозначные клинические заявления | Исследовательское ПО | Исследовательское ПО |
-| **10. SLA по безопасности и матрица CI** | `INV-SLA-10` | **SLA ответа 48 ч / мультиплатформенная матрица CI** | Рассылка сообщества | Коммерческое SLA вендора | Академическая поддержка / поддержка на GitHub | Академические циклы релизов |
+| Техническое измерение | Инвариант управления | VFDistiller |
+|:---|:---:|:---:|
+| **1. Локальная обработка и онлайн-аннотация** | `INV-LOCAL-01` | **Локальные файлы и SQLite; настраиваемые внешние запросы вариантов** |
+| **2. Редактирование локусов и rsID в логах** | `INV-PRIVACY-02` | **Встроено (`redact_for_logfile` защищает конфиденциальность)** |
+| **3. Интерактивный GUI и компаньон PWA** | `INV-INSPECT-03` | **Настольный GUI (ttkbootstrap) + веб-компаньон PWA** |
+| **4. Приём данных в нескольких форматах** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (нативно)** |
+| **5. Офлайн-движок частот аллелей** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (быстрый локальный поиск)** |
+| **6. Ускорение горячих путей с помощью Cython** | `INV-ACCEL-06` | **Необязательные скомпилированные C-горячие пути (ускорение 5x) + резервный режим** |
+| **7. Экспорт отчётов в нескольких форматах** | `INV-EXPORT-07` | **Сохранение метрик FORMAT; VCF, CSV, Excel, PDF** |
+| **8. Выполнение без повышенных привилегий** | `INV-UNPRIV-08` | **Строгий RunAsInvoker (права admin/root не требуются)** |
+| **9. Явная граница RUO** | `INV-COMPLY-09` | **Строго «Только для исследований» (разграничение по IVDR EU 2017/746)** |
+| **10. SLA по безопасности и матрица CI** | `INV-SLA-10` | **SLA ответа 48 ч / мультиплатформенная матрица CI** |
 
 ---
 
@@ -436,7 +418,7 @@ VFDistiller привержен полной прозрачности откры�
 - **Локальная обработка и онлайн-аннотация:** Обработка файлов и хранение в SQLite выполняются локально. Включённые сервисы аннотации получают идентификаторы вариантов, позиции и референсные/альтернативные аллели.
 - **Автоматическое редактирование логов:** Постоянные логи, создаваемые `MultiSinkLogger`, автоматически очищаются от позиций хромосом, rsID и путей к файлам пациентов с помощью `redact_for_logfile`.
 - **SLA на реагирование по безопасности 48 часов:** На все сообщения об уязвимостях безопасности предоставляется первичный ответ в течение 48 часов и оценка триажа в течение 5 рабочих дней.
-- **Конфиденциальные сообщения:** Сообщайте об уязвимостях через GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) или по электронной почте `security@biotec-line.org` / `security@open-bricks.org`. Подробности см. в [`SECURITY.md`](SECURITY.md).
+- **Конфиденциальные сообщения:** Сообщайте об уязвимостях через GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) или по электронной почте `kontakt@lukas-geiger-ai.de`. Подробности см. в [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -470,4 +452,4 @@ VFDistiller был снят с Microsoft Store 2026-04-12 и распростр�
 - **Copyright (C) 2026 Lukas Geiger** (c/o Um:bruch Think Tank)
 - Поддерживается в рамках биоинформатической организации **[biotec-line](https://github.com/biotec-line)** в экосистеме **[open-bricks](https://github.com/open-bricks)**.
 - Полные условия лицензии: [LICENSE](LICENSE) • Юридическая оговорка: [NOTICE](NOTICE) • SBOM уровня 1: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- Безвозмездное пожертвование с открытым исходным кодом (§§ 516 ff. BGB). Законная ответственность ограничена умыслом и грубой неосторожностью в соответствии с § 521 BGB и §§ 15–17 AGPL-3.0. Обязательное SLA на реагирование по безопасности 48 ч согласно INV-SLA-10. Используйте на свой страх и риск.
+- Безвозмездное пожертвование с открытым исходным кодом (§§ 516 ff. BGB). Законная ответственность ограничена умыслом и грубой неосторожностью в соответствии с § 521 BGB и §§ 15–17 AGPL-3.0. Целевое SLA на реагирование по безопасности: 48 ч согласно INV-SLA-10. Используйте на свой страх и риск.

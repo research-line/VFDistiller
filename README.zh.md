@@ -9,12 +9,8 @@
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Standards: VCF 4.2 | gVCF](https://img.shields.io/badge/Standards-VCF%204.2%20%7C%20gVCF-teal?style=flat)](https://samtools.github.io/hts-specs/)
 [![Genome Builds: GRCh37 | GRCh38](https://img.shields.io/badge/Genome%20Builds-GRCh37%20%7C%20GRCh38-purple?style=flat)](https://www.ncbi.nlm.nih.gov/genome/guide/human/)
-[![Tests: 222 passed](https://img.shields.io/badge/Tests-222%20passed-success?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Security: 48h SLA](https://img.shields.io/badge/Security-48h%20SLA-blue?style=flat&logo=shield)](SECURITY.md)
 [![Privacy: Local files / Online annotation](https://img.shields.io/badge/Privacy-Local%20files%20%7C%20Online%20annotation-blue?style=flat)](PRIVACY_POLICY.md)
 [![Runtime: RunAsInvoker](https://img.shields.io/badge/Runtime-RunAsInvoker-green?style=flat)](SECURITY.md)
-[![Verified: 2026-10-18](https://img.shields.io/badge/Verified-2026--10--18-blue.svg)](SECURITY.md)
-[![Third-Party: Audited](https://img.shields.io/badge/Third--Party-Audited-blueviolet?style=flat)](THIRD_PARTY_LICENSES.md)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-Active-indigo?style=flat)](MARKETING-LOG.txt)
 [![LLM Ready](https://img.shields.io/badge/LLM%20Ready-llms.txt-orange?style=flat)](llms.txt)
 
@@ -36,7 +32,7 @@
 1. [概述](#1-overview)
 2. [核心功能](#2-key-capabilities)
 3. [目标用户画像与可发现性](#3-target-personas--discoverability)
-4. [与替代方案的对比矩阵](#4-comparative-matrix-vs-alternatives)
+4. [特性一览](#4-comparative-matrix-vs-alternatives)
 5. [治理与运行时不变量](#5-governance--runtime-invariants)
 6. [流水线架构与数据流](#6-pipeline-architecture--dataflow)
 7. [多格式导入与基因组版本检测](#7-multi-format-ingestion--build-detection)
@@ -112,18 +108,6 @@ VFDistiller 旨在为四类主要用户画像解决基因组数据过滤和变�
 | `[PERSONA-03]` | **罕见病研究人员与学术基因组分析师** | 按等位基因频率(AF < 0.007)、读取深度、致病性阈值和基因白名单进行透明过滤。 | 本地优先的 SQLite 索引、自定义基因列表过滤、INFO 字段复用,以及保留 FORMAT 指标的多格式导出(Excel、PDF 报告、带注释的 VCF)。 |
 | `[PERSONA-04]` | **注重隐私的数据管理员与离线临床实验室 IT** | 检查已启用的注释来源以及发送给各服务的变异数据。 | 使用gnomAD LightDB进行本地分析；在线来源取决于配置。 `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
 
-### 高意图搜索查询
-
-为便于在科学仓库、包管理器和搜索引擎中被发现:
-- `local-first VCF variant annotation desktop tool Windows` — 本地遗传变异过滤与注释 GUI。
-- `offline gnomAD allele frequency lookup SQLite GUI` — 基于本地 SQLite 的等位基因频率注释,无需网络调用。
-- `23andMe raw data to annotated VCF converter python` — 将直接面向消费者的基因分型文本文件直接转换为研究用 VCF。
-- `gVCF streaming parser without bcftools pysam dependencies` — 兼容 Windows 的基因组 VCF 解析器。
-- `research-grade genetic variant filtering tool CADD ClinVar` — 按 CADD 评分和 ClinSig 对 SNV 与 indel 进行优先级排序。
-- `支持可配置在线注释的本地变异分析` — 文件处理与SQLite存储在本地进行。启用的注释服务会接收变异标识符、位置以及参考和替代等位基因。
-- `VCF format metrics preservation multi-sample export excel pdf` — 将过滤后的变异表连同 DP/GQ 指标导出为 Excel 和 PDF。
-- `Cython accelerated VCF parser bioinformatics desktop workstation` — 用于变异处理的高性能编译型 C 扩展。
-
 ---
 
 <a id="sec-04"></a>
@@ -131,22 +115,20 @@ VFDistiller 旨在为四类主要用户画像解决基因组数据过滤和变�
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="4-vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
-## 4. 与替代方案的对比矩阵
+## 4. 特性一览
 
-下表从 10 个与我们的治理不变量直接对应的技术维度,将 VFDistiller 与现有生物信息学工具和平台进行比较:
-
-| 技术维度 | 治理不变量 | VFDistiller | Unix Shell 流水线 (bcftools/samtools) | 云端变异门户 (BaseSpace/VarSome) | 桌面浏览器 (IGV) | 注释引擎 (VEP / SnpEff CLI) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1. 本地处理与在线注释** | `INV-LOCAL-01` | **本地文件与SQLite；可配置的外部变异查询** | 高(本地 CLI 执行) | 低(强制将原始遗传数据上传至云端) | 高(本地文件查看) | 高(本地缓存执行) |
-| **2. 位点与 rsID 日志脱敏** | `INV-PRIVACY-02` | **内置(`redact_for_logfile` 保护隐私)** | 无(位点被输出到 stdout/stderr 日志) | 风险(查询坐标被记录在远程服务器上) | 无(原始坐标会话保存在本地) | 无(未脱敏的日志) |
-| **3. 交互式 GUI 与 PWA 配套** | `INV-INSPECT-03` | **桌面 GUI (ttkbootstrap) + Web 配套 PWA** | 无(仅无界面 CLI) | 仅 Web 浏览器门户 | 功能丰富的基因组轨道浏览器 | 无(仅无界面 CLI) |
-| **4. 多格式导入** | `INV-CONVERT-04` | **VCF v4.2、gVCF、23andMe、FASTA(原生)** | 仅 VCF/BCF(需要自定义转换脚本) | 仅 VCF(格式要求严格) | 仅 BAM/VCF 查看(不支持转换) | 仅 VCF |
-| **5. 离线等位基因频率引擎** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite(快速本地查询)** | 需要手动配置 tabix 和庞大的 VCF | 依赖云端的 API 查询 | 远程资源流 | 庞大的本地缓存文件(约 20–50 GB) |
-| **6. Cython 热点路径加速** | `INV-ACCEL-06` | **可选的编译型 C 热点路径(5 倍加速)+ 回退机制** | 原生 C/C++ 二进制 | 远程云计算集群 | Java 运行时 | Perl / Java 运行时 |
-| **7. 多格式报告导出** | `INV-EXPORT-07` | **保留 FORMAT 指标;VCF、CSV、Excel、PDF** | 仅 VCF / TSV | PDF / Excel(通常需付费) | 仅截图 / BED 导出 | VCF / TXT 表格输出 |
-| **8. 无特权执行** | `INV-UNPRIV-08` | **严格的 RunAsInvoker(无需管理员/root)** | 标准用户 CLI | Web 浏览器客户端 | 标准用户应用程序 | 标准用户 CLI |
-| **9. 明确的 RUO 边界** | `INV-COMPLY-09` | **严格的仅限研究用途(IVDR EU 2017/746 划界)** | 研究型生物信息学工具 | 临床声明通常含糊不清 | 研究软件 | 研究软件 |
-| **10. 安全 SLA 与 CI 矩阵** | `INV-SLA-10` | **48 小时响应 SLA / 多操作系统 CI 矩阵** | 社区邮件列表 | 商业供应商 SLA | 学术 / GitHub 维护 | 学术发布周期 |
+| 技术维度 | 治理不变量 | VFDistiller |
+|:---|:---:|:---:|
+| **1. 本地处理与在线注释** | `INV-LOCAL-01` | **本地文件与SQLite；可配置的外部变异查询** |
+| **2. 位点与 rsID 日志脱敏** | `INV-PRIVACY-02` | **内置(`redact_for_logfile` 保护隐私)** |
+| **3. 交互式 GUI 与 PWA 配套** | `INV-INSPECT-03` | **桌面 GUI (ttkbootstrap) + Web 配套 PWA** |
+| **4. 多格式导入** | `INV-CONVERT-04` | **VCF v4.2、gVCF、23andMe、FASTA(原生)** |
+| **5. 离线等位基因频率引擎** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite(快速本地查询)** |
+| **6. Cython 热点路径加速** | `INV-ACCEL-06` | **可选的编译型 C 热点路径(5 倍加速)+ 回退机制** |
+| **7. 多格式报告导出** | `INV-EXPORT-07` | **保留 FORMAT 指标;VCF、CSV、Excel、PDF** |
+| **8. 无特权执行** | `INV-UNPRIV-08` | **严格的 RunAsInvoker(无需管理员/root)** |
+| **9. 明确的 RUO 边界** | `INV-COMPLY-09` | **严格的仅限研究用途(IVDR EU 2017/746 划界)** |
+| **10. 安全 SLA 与 CI 矩阵** | `INV-SLA-10` | **48 小时响应 SLA / 多操作系统 CI 矩阵** |
 
 ---
 
@@ -168,7 +150,7 @@ VFDistiller 依据十项基础性的治理与运行时不变量进行设计和�
 - **`INV-EXPORT-07`(格式保留与多报告生成):** VCF 导出保留原始样本 FORMAT 指标(DP、GQ、AD、PL)和多样本完整性,并可灵活导出为 CSV、Excel (.xlsx) 和 PDF 报告。
 - **`INV-UNPRIV-08`(无特权用户态运行 — `RunAsInvoker`):** 应用程序完全在无特权的用户空间内运行,无需任何管理员提升、root 权限或 UAC 提权。
 - **`INV-COMPLY-09`(严格的仅限研究用途边界 — RUO):** 清晰而明确的法律边界,确认本应用是研究和生物信息学工具,依据 IVDR (EU) 2017/746 **不是**体外诊断医疗器械,也**未**获认证用于临床诊断。
-- **`INV-SLA-10`(开源治理、48 小时安全 SLA 与测试覆盖):** 以 AGPL-3.0-or-later 免费开源分发、全面的第三方许可证审计、承诺的 48 小时安全响应 SLA,以及自动化回归测试套件。
+- **`INV-SLA-10`(开源治理、48 小时安全 SLA 与测试覆盖):** 以 AGPL-3.0-or-later 免费开源分发、全面的第三方许可证审计、作为目标的 48 小时安全响应 SLA,以及自动化回归测试套件。
 
 ---
 
@@ -436,7 +418,7 @@ VFDistiller 致力于实现完全的开源透明。所有运行时和开发依�
 - **本地处理与在线注释:** 文件处理与SQLite存储在本地进行。启用的注释服务会接收变异标识符、位置以及参考和替代等位基因。
 - **自动日志脱敏:** `MultiSinkLogger` 生成的持久化日志会通过 `redact_for_logfile` 自动清除染色体位置、rsID 和患者文件路径。
 - **48 小时安全响应 SLA:** 所有报告的安全漏洞将在 48 小时内收到初步响应,并在 5 个工作日内完成分诊评估。
-- **私密报告:** 请通过 GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) 或发送电子邮件至 `security@biotec-line.org` / `security@open-bricks.org` 报告漏洞。完整详情请参阅 [`SECURITY.md`](SECURITY.md)。
+- **私密报告:** 请通过 GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) 或发送电子邮件至 `kontakt@lukas-geiger-ai.de` 报告漏洞。完整详情请参阅 [`SECURITY.md`](SECURITY.md)。
 
 ---
 
@@ -470,4 +452,4 @@ VFDistiller 已于 2026-04-12 从 Microsoft Store 下架,现**仅通过 GitHub**
 - **版权所有 (C) 2026 Lukas Geiger**(c/o Um:bruch Think Tank)
 - 由 **[open-bricks](https://github.com/open-bricks)** 生态系统内的 **[biotec-line](https://github.com/biotec-line)** 生物信息学组织维护。
 - 完整许可条款:[LICENSE](LICENSE) • 法律免责声明:[NOTICE](NOTICE) • 一级 SBOM:[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- 无偿开源赠与(BGB 第 516 条及以下)。法定责任依据 BGB 第 521 条及 AGPL-3.0 第 15–17 条,仅限于故意和重大过失。依据 INV-SLA-10 的有约束力的 48 小时安全响应 SLA。使用风险自负。
+- 无偿开源赠与(BGB 第 516 条及以下)。法定责任依据 BGB 第 521 条及 AGPL-3.0 第 15–17 条,仅限于故意和重大过失。依据 INV-SLA-10 的目标 48 小时安全响应 SLA。使用风险自负。

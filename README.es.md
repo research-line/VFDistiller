@@ -10,11 +10,8 @@
 [![Estándares: VCF 4.2 | gVCF](https://img.shields.io/badge/Est%C3%A1ndares-VCF%204.2%20%7C%20gVCF-teal?style=flat)](https://samtools.github.io/hts-specs/)
 [![Ensamblajes: GRCh37 | GRCh38](https://img.shields.io/badge/Ensamblajes-GRCh37%20%7C%20GRCh38-purple?style=flat)](https://www.ncbi.nlm.nih.gov/genome/guide/human/)
 [![Pruebas: 222 superadas](https://img.shields.io/badge/Pruebas-222%20superadas-success?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Seguridad: 48h SLA](https://img.shields.io/badge/Seguridad-48h%20SLA-blue?style=flat&logo=shield)](SECURITY.md)
 [![Privacy: Local files / Online annotation](https://img.shields.io/badge/Privacy-Local%20files%20%7C%20Online%20annotation-blue?style=flat)](PRIVACY_POLICY.md)
 [![Ejecución: RunAsInvoker](https://img.shields.io/badge/Ejecuci%C3%B3n-RunAsInvoker-green?style=flat)](SECURITY.md)
-[![Verificado: 2026-10-18](https://img.shields.io/badge/Verificado-2026--10--18-blue.svg)](SECURITY.md)
-[![Terceros: Auditado](https://img.shields.io/badge/Terceros-Auditado-blueviolet?style=flat)](THIRD_PARTY_LICENSES.md)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-Activo-indigo?style=flat)](MARKETING-LOG.txt)
 [![LLM Ready](https://img.shields.io/badge/LLM%20Ready-llms.txt-orange?style=flat)](llms.txt)
 
@@ -34,7 +31,7 @@
 1. [Resumen](#1-overview)
 2. [Capacidades Clave](#2-key-capabilities)
 3. [Perfiles Objetivo y Descubrimiento](#3-target-personas--discoverability)
-4. [Matriz Comparativa frente a Alternativas](#4-comparative-matrix-vs-alternatives)
+4. [Características de un vistazo](#4-comparative-matrix-vs-alternatives)
 5. [Gobernanza e Invariantes de Ejecución](#5-governance--runtime-invariants)
 6. [Arquitectura del Pipeline y Flujo de Datos](#6-pipeline-architecture--dataflow)
 7. [Ingestión Multiformato y Detección de Ensamblaje](#7-multi-format-ingestion--build-detection)
@@ -103,10 +100,10 @@ VFDistiller está diseñado para resolver los desafíos de filtrado de datos gen
 
 | ID del Perfil | Público Objetivo | Necesidad Principal | Solución Arquitectónica de VFDistiller |
 |---|---|---|---|
-| `[PERSONA-01]` | **Genetistas Clínicos y Patólogos Moleculares (Investigación)** | Triaje rápido de variantes y priorización en enfermedades raras y casos somáticos sin dependencias en la nube. | Análisis local con gnomAD LightDB; las fuentes en línea dependen de la configuración. |
+| `[PERSONA-01]` | **Investigadores en Genética y Patología Molecular** | Triaje rápido de variantes y priorización en enfermedades raras y casos somáticos en el equipo local. | Análisis local con gnomAD LightDB; las fuentes en línea dependen de la configuración. |
 | `[PERSONA-02]` | **Ingenieros de Core Facilities y Desarrolladores de Pipelines** | Conversión directa entre datos direct-to-consumer (23andMe, FASTA) y formatos VCF/gVCF estándar en estaciones Windows. | Parser de streaming VCF/gVCF sin herramientas Unix (`bcftools`/`pysam`), detección automática de build GRCh37/GRCh38 y aceleración Cython 5x. |
 | `[PERSONA-03]` | **Investigadores de Enfermedades Raras y Analistas Genómicos** | Filtrado transparente por frecuencia alélica (AF < 0.007), profundidad de lectura, umbrales de patogenicidad y listas de genes. | Indexación SQLite local-first, listas blancas de genes personalizadas, reciclaje de campos INFO y exportación multiformato (Excel, PDF, VCF). |
-| `[PERSONA-04]` | **Responsables de Protección de Datos y Laboratorios Clínicos Offline** | Revisar las fuentes de anotación activadas y los datos de variantes enviados a cada servicio. | Análisis local con gnomAD LightDB; las fuentes en línea dependen de la configuración. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
+| `[PERSONA-04]` | **Responsables de Protección de Datos y Laboratorios de Investigación** | Revisar las fuentes de anotación activadas y los datos de variantes enviados a cada servicio. | Análisis local con gnomAD LightDB; las fuentes en línea dependen de la configuración. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
 
 ---
 
@@ -115,20 +112,20 @@ VFDistiller está diseñado para resolver los desafíos de filtrado de datos gen
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="4-matriz-comparativa-frente-a-alternativas"></a>
 <a id="matriz-comparativa-frente-a-alternativas"></a>
-## 4. Matriz Comparativa frente a Alternativas
+## 4. Características de un vistazo
 
-| Dimensión Técnica | Invariante | VFDistiller | Pipelines Unix (bcftools/samtools) | Portales Cloud (BaseSpace/VarSome) | Visores Desktop (IGV) | Motores de Anotación (VEP/SnpEff CLI) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1. Procesamiento local y anotación en línea** | `INV-LOCAL-01` | **Archivos locales y SQLite; consultas externas de variantes configurables** | Alta (Ejecución CLI local) | Baja (Subida obligatoria de datos genéticos) | Alta (Visualización de archivos locales) | Alta (Ejecución con caché local) |
-| **2. Redacción de Logs (Loci y rsID)** | `INV-PRIVACY-02` | **Integrada (`redact_for_logfile` protege privacidad)** | Nula (Loci impresos en logs estándar) | Riesgo (Coordenadas registradas en servidores remotos) | Nula (Sesiones con coordenadas locales) | Nula (Registro sin enmascarar) |
-| **3. GUI Interactiva y PWA** | `INV-INSPECT-03` | **GUI Desktop (ttkbootstrap) + PWA Companion** | Nula (Solo CLI) | Solo portal web | Navegador de tracks enriquecido | Nula (Solo CLI) |
-| **4. Ingestión Multiformato** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (Nativo)** | Solo VCF/BCF (Requiere scripts adicionales) | Solo VCF | Solo visualización BAM/VCF | Solo VCF |
-| **5. Motor Local de Frecuencias** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (Consulta local ultra-rápida)** | Requiere configuración manual tabix | Consultas dependientes de API | Flujos de recursos remotos | Archivos de caché grandes (~20–50 GB) |
-| **6. Aceleración Cython** | `INV-ACCEL-06` | **Hotpaths en C opcionales (aceleración 5x) + fallback** | Binario C/C++ nativo | Clúster de cálculo remoto | Entorno de ejecución Java | Entorno Perl / Java |
-| **7. Exportación Multiformato** | `INV-EXPORT-07` | **Métricas FORMAT preservadas; VCF, CSV, Excel, PDF** | Solo VCF / TSV | PDF / Excel (Frecuentemente de pago) | Solo capturas / BED | Salida tabular VCF / TXT |
-| **8. Ejecución No Privilegiada** | `INV-UNPRIV-08` | **RunAsInvoker estricto (Cero privilegios de admin)** | CLI estándar de usuario | Navegador web | Aplicación estándar de usuario | CLI estándar de usuario |
-| **9. Límite RUO Explícito** | `INV-COMPLY-09` | **Solo para Investigación (Demarcación IVDR UE 2017/746)** | Herramientas de investigación | Reclamaciones clínicas ambiguas | Software de investigación | Software de investigación |
-| **10. SLA de Seguridad y CI** | `INV-SLA-10` | **SLA de respuesta de 48h / Matriz CI Multi-SO** | Listas de correo comunitarias | SLA de proveedor comercial | Mantenimiento académico / GitHub | Ciclos de lanzamiento académicos |
+| Dimensión Técnica | Invariante | VFDistiller |
+|:---|:---:|:---:|
+| **1. Procesamiento local y anotación en línea** | `INV-LOCAL-01` | **Archivos locales y SQLite; consultas externas de variantes configurables** |
+| **2. Redacción de Logs (Loci y rsID)** | `INV-PRIVACY-02` | **Integrada (`redact_for_logfile` protege privacidad)** |
+| **3. GUI Interactiva y PWA** | `INV-INSPECT-03` | **GUI Desktop (ttkbootstrap) + PWA Companion** |
+| **4. Ingestión Multiformato** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (Nativo)** |
+| **5. Motor Local de Frecuencias** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (Consulta local ultra-rápida)** |
+| **6. Aceleración Cython** | `INV-ACCEL-06` | **Hotpaths en C opcionales (aceleración 5x) + fallback** |
+| **7. Exportación Multiformato** | `INV-EXPORT-07` | **Métricas FORMAT preservadas; VCF, CSV, Excel, PDF** |
+| **8. Ejecución No Privilegiada** | `INV-UNPRIV-08` | **RunAsInvoker estricto (Cero privilegios de admin)** |
+| **9. Límite RUO Explícito** | `INV-COMPLY-09` | **Solo para Investigación (Demarcación IVDR UE 2017/746)** |
+| **10. SLA de Seguridad y CI** | `INV-SLA-10` | **SLA de respuesta de 48h / Matriz CI Multi-SO** |
 
 ---
 
@@ -150,7 +147,7 @@ VFDistiller se desarrolla y mantiene siguiendo diez invariantes de gobernanza y 
 - **`INV-EXPORT-07` (Preservación de Formatos e Informes Múltiples):** Las exportaciones VCF conservan las métricas FORMAT de la muestra original (`DP`, `GQ`, `AD`, `PL`), con exportación adicional a CSV, Excel (.xlsx) y PDF.
 - **`INV-UNPRIV-08` (Modo de Usuario No Privilegiado — `RunAsInvoker`):** La aplicación opera completamente en el espacio de usuario no privilegiado, sin requerir elevación administrativa, permisos de root ni elevación UAC.
 - **`INV-COMPLY-09` (Frontera Estricta de Solo para Investigación — RUO):** Límites legales explícitos que afirman que la aplicación es una herramienta bioinformática y de investigación, NO un producto para diagnóstico in vitro según IVDR (UE) 2017/746.
-- **`INV-SLA-10` (Gobernanza Open Source, SLA de Seguridad de 48h y Pruebas):** Distribución gratuita bajo AGPL-3.0-or-later, auditoría completa de licencias de terceros, compromiso de respuesta de seguridad en 48 horas y suite de pruebas de regresión automatizadas.
+- **`INV-SLA-10` (Gobernanza Open Source, SLA de Seguridad de 48h y Pruebas):** Distribución gratuita bajo AGPL-3.0-or-later, auditoría completa de licencias de terceros, objetivo de respuesta de seguridad en 48 horas y suite de pruebas de regresión automatizadas.
 
 ---
 
@@ -392,8 +389,8 @@ VFDistiller está comprometido con la transparencia absoluta del software libre.
 
 - **Procesamiento local y anotación en línea:** El procesamiento de archivos y el almacenamiento SQLite son locales. Los servicios de anotación activados reciben identificadores, posiciones y alelos de referencia/alternativos.
 - **Redacción Automática de Logs:** `MultiSinkLogger` elimina automáticamente coordenadas cromosómicas y rsIDs mediante `redact_for_logfile`.
-- **SLA de Respuesta de Seguridad de 48 Horas:** Toda vulnerabilidad recibe respuesta inicial en un plazo máximo de 48 horas y evaluación en 5 días laborables.
-- **Reporte Privado:** Informe vulnerabilidades mediante [Security Advisories de GitHub](https://github.com/biotec-line/VFDistiller/security/advisories) o por correo electrónico a `security@biotec-line.org` / `security@open-bricks.org`. Más detalles en [`SECURITY.md`](SECURITY.md).
+- **SLA de Respuesta de Seguridad de 48 Horas:** Toda vulnerabilidad recibe respuesta inicial en un plazo previsto de 48 horas y evaluación en 5 días laborables.
+- **Reporte Privado:** Informe vulnerabilidades mediante [Security Advisories de GitHub](https://github.com/biotec-line/VFDistiller/security/advisories) o por correo electrónico a `kontakt@lukas-geiger-ai.de`. Más detalles en [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -425,4 +422,4 @@ VFDistiller se distribuye **exclusivamente a través de GitHub** como herramient
 - **Copyright (C) 2026 Lukas Geiger** (c/o Um:bruch Think Tank)
 - Mantenido bajo la organización bioinformática **[biotec-line](https://github.com/biotec-line)** dentro del ecosistema **[open-bricks](https://github.com/open-bricks)**.
 - Términos de licencia: [LICENSE](LICENSE) • Aviso legal: [NOTICE](NOTICE) • Level 1 SBOM: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- Donación de software libre (§§ 516 y ss. BGB). Responsabilidad legal limitada a dolo y negligencia grave (§ 521 BGB, AGPL-3.0 §§ 15–17). SLA vinculante de respuesta de seguridad de 48 horas bajo INV-SLA-10. Úselo bajo su propia responsabilidad.
+- Donación de software libre (§§ 516 y ss. BGB). Responsabilidad legal limitada a dolo y negligencia grave (§ 521 BGB, AGPL-3.0 §§ 15–17). SLA orientativo de respuesta de seguridad de 48 horas bajo INV-SLA-10. Úselo bajo su propia responsabilidad.
