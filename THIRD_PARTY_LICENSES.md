@@ -40,7 +40,7 @@ All third-party libraries and runtime components utilized by `VFDistiller` are d
 | **`INV-EXPORT-07`** | **Format Preservation & Multi-Report Generation** | VCF exports preserve original sample FORMAT metrics (DP, GQ, AD, PL) and multi-sample integrity, with flexible export to CSV, Excel (.xlsx), and PDF reports. | `VERIFIED` |
 | **`INV-UNPRIV-08`** | **Unprivileged User-Mode Operation (`RunAsInvoker`)** | The application runs entirely within unprivileged user space, requiring zero administrative elevation, root rights, or UAC elevation. | `VERIFIED` |
 | **`INV-COMPLY-09`** | **Strict Research Use Only Boundary (RUO)** | Clear and explicit legal boundaries affirming the application is a research and bioinformatics tool, NOT an in-vitro diagnostic medical device under IVDR (EU) 2017/746 and NOT certified for clinical diagnosis. | `VERIFIED` |
-| **`INV-SLA-10`** | **Open-Source Governance & 48h Security SLA** | Free open-source distribution under AGPL-3.0-or-later, comprehensive third-party license audit, committed 48-hour security response SLA, and automated regression test suites. | `VERIFIED` |
+| **`INV-SLA-10`** | **Open-Source Governance & 48h Security SLA** | Free open-source distribution under AGPL-3.0-or-later, comprehensive third-party license audit, targeted 48-hour security response SLA, and automated regression test suites. | `VERIFIED` |
 
 ---
 

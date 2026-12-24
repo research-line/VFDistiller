@@ -9,12 +9,8 @@
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Standards: VCF 4.2 | gVCF](https://img.shields.io/badge/Standards-VCF%204.2%20%7C%20gVCF-teal?style=flat)](https://samtools.github.io/hts-specs/)
 [![Genom-Builds: GRCh37 | GRCh38](https://img.shields.io/badge/Genom--Builds-GRCh37%20%7C%20GRCh38-purple?style=flat)](https://www.ncbi.nlm.nih.gov/genome/guide/human/)
-[![Tests: 222 passed](https://img.shields.io/badge/Tests-222%20passed-success?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Sicherheit: 48h SLA](https://img.shields.io/badge/Sicherheit-48h%20SLA-blue?style=flat&logo=shield)](SECURITY.md)
 [![Privacy: Local files / Online annotation](https://img.shields.io/badge/Privacy-Local%20files%20%7C%20Online%20annotation-blue?style=flat)](PRIVACY_POLICY.md)
 [![Laufzeit: RunAsInvoker](https://img.shields.io/badge/Laufzeit-RunAsInvoker-green?style=flat)](SECURITY.md)
-[![Geprüft: 2026-10-18](https://img.shields.io/badge/Gepr%C3%BCft-2026--10--18-blue.svg)](SECURITY.md)
-[![Drittanbieter: Geprüft](https://img.shields.io/badge/Drittanbieter-Gepr%C3%BCft-blueviolet?style=flat)](THIRD_PARTY_LICENSES.md)
 [![Marketing-Log](https://img.shields.io/badge/Marketing--Log-Aktiv-indigo?style=flat)](MARKETING-LOG.txt)
 [![LLM Bereit](https://img.shields.io/badge/LLM%20Bereit-llms.txt-orange?style=flat)](llms.txt)
 
@@ -34,7 +30,7 @@
 1. [Übersicht](#1-übersicht)
 2. [Kernfunktionen](#2-kernfunktionen)
 3. [Zielgruppen & Auffindbarkeit](#3-zielgruppen--auffindbarkeit)
-4. [Vergleichsmatrix gegenüber Alternativen](#4-vergleichsmatrix-gegenüber-alternativen)
+4. [Eigenschaften im Überblick](#4-vergleichsmatrix-gegenüber-alternativen)
 5. [Governance- & Laufzeit-Invarianten](#5-governance--laufzeit-invarianten)
 6. [Pipeline-Architektur & Datenfluss](#6-pipeline-architektur--datenfluss)
 7. [Multi-Format-Ingestion & Build-Erkennung](#7-multi-format-ingestion--build-erkennung)
@@ -115,22 +111,10 @@ VFDistiller wurde entwickelt, um die Herausforderungen der genetischen Datenfilt
 
 | Persona ID | Zielgruppe | Primärer Bedarf | VFDistiller-Lösungsansatz |
 |---|---|---|---|
-| `[PERSONA-01]` | **Klinische Genetiker & Molekularpathologen (Forschung)** | Schnelle Desktop-Triage und Priorisierung seltener genetischer Varianten und somatischer Mutationen in Forschungskohorten ohne Cloud-Dienste. | Lokale Desktopanalyse mit gnomAD LightDB; Online-Quellen hängen von der Konfiguration ab. |
+| `[PERSONA-01]` | **Forschende in Genetik & Molekularpathologie** | Schnelle Desktop-Triage und Priorisierung seltener genetischer Varianten und somatischer Mutationen in Forschungskohorten am eigenen Rechner. | Lokale Desktopanalyse mit gnomAD LightDB; Online-Quellen hängen von der Konfiguration ab. |
 | `[PERSONA-02]` | **Bioinformatik Core-Facility Ingenieure & Pipeline-Entwickler** | Konvertierung und Normierung zwischen Consumer-/Rohformaten (23andMe Rohdaten, FASTA) und Forschungsformaten (VCF, gVCF) auf Windows-Workstations. | Streaming-Parser für VCF/gVCF ohne `bcftools`/`pysam`-Zwang, automatische GRCh37/GRCh38 Build-Erkennung, 5x Beschleunigung durch Cython-Hotpaths. |
 | `[PERSONA-03]` | **Seltene-Krankheiten-Forscher & Genom-Analysten** | Transparente Filterung nach Allelfrequenzen (AF < 0.007), CADD-Schwellenwerten, Gen-Whitelists und Read Depth mit flexiblem Multi-Format-Export. | Lokales SQLite-Indexing, anpassbare Filterregeln, INFO-Feld-Recycling und vollständige Erhaltung probenspezifischer FORMAT-Metriken (DP, GQ, AD, PL). |
-| `[PERSONA-04]` | **Datenschutzbeauftragte & Klinische Labor-IT** | Aktivierte Annotationsquellen und die an jeden Dienst gesendeten Variantendaten prüfen. | Lokale Desktopanalyse mit gnomAD LightDB; Online-Quellen hängen von der Konfiguration ab. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
-
-### High-Intent Suchbegriffe
-
-Zur Auffindbarkeit über wissenschaftliche Repositorien, Paketmanager und Suchmaschinen:
-- `lokales VCF Varianten-Annotations-Desktop-Tool Windows` — Lokale Filterung und Variantenannotation mit GUI.
-- `Offline gnomAD Allelfrequenz-Lookup SQLite Benutzeroberfläche` — Lokaler SQLite-basierter Allelfrequenz-Lookup ohne Webabfragen.
-- `23andMe Rohdaten in annotiertes VCF konvertieren Python` — Direkte Konvertierung von Genotypisierungs-Rohdaten in Forschungs-VCF.
-- `gVCF Streaming-Parser ohne Unix bcftools Abhängigkeit` — Windows-kompatibler genomischer VCF-Parser.
-- `genetische Varianten filtern CADD ClinVar Forschung Lehre` — SNVs und Indels nach CADD-Score und ClinSig priorisieren.
-- `lokale Variantenanalyse mit konfigurierbarer Online-Annotation` — Dateiverarbeitung und SQLite-Speicherung erfolgen lokal. Aktivierte Annotationsdienste erhalten Variantenkennungen, Positionen und Referenz-/Alternativallele.
-- `VCF FORMAT-Metriken Erhaltung Multiproben-Export Excel PDF` — Gefilterte Variantentabellen nach Excel und PDF mit DP/GQ-Metriken exportieren.
-- `Cython beschleunigter VCF-Parser Bioinformatik Desktop-App` — Hochleistungs-C-Erweiterungen für die Variantenverarbeitung.
+| `[PERSONA-04]` | **Datenschutzbeauftragte & Forschungslabor-IT** | Aktivierte Annotationsquellen und die an jeden Dienst gesendeten Variantendaten prüfen. | Lokale Desktopanalyse mit gnomAD LightDB; Online-Quellen hängen von der Konfiguration ab. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
 
 ---
 
@@ -141,22 +125,20 @@ Zur Auffindbarkeit über wissenschaftliche Repositorien, Paketmanager und Suchma
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="4-comparative-matrix-vs-alternatives"></a>
 <a id="comparative-matrix-vs-alternatives"></a>
-## 4. Vergleichsmatrix gegenüber Alternativen
+## 4. Eigenschaften im Überblick
 
-Die folgende Matrix vergleicht VFDistiller mit etablierten Bioinformatik-Werkzeugen und Plattformen anhand von 10 technischen Dimensionen, die direkt unseren Governance-Invarianten entsprechen:
-
-| Technische Dimension | Governance-Invariante | VFDistiller | Unix Shell Pipelines (bcftools/samtools) | Cloud-Varianten-Portale (BaseSpace/VarSome) | Desktop-Browser (IGV) | Annotations-Engines (VEP / SnpEff CLI) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1. Lokale Verarbeitung und Online-Annotation** | `INV-LOCAL-01` | **Lokale Dateien und SQLite; konfigurierbare externe Variantenabfragen** | Hoch (Lokale CLI-Ausführung) | Niedrig (Obligatorischer Cloud-Upload von Genomdaten) | Hoch (Lokale Dateibetrachtung) | Hoch (Lokale Cache-Ausführung) |
-| **2. Locus- & rsID-Log-Redaktion** | `INV-PRIVACY-02` | **Integriert (`redact_for_logfile` schützt Privatsphäre)** | Keine (Loci werden unmaskiert geloggt) | Risiko (Genomkoordinaten auf Fremdservern geloggt) | Keine (Lokale Session-Dateien unmaskiert) | Keine (Unmaskiertes Standard-Logging) |
-| **3. Interaktive GUI & PWA Companion** | `INV-INSPECT-03` | **Desktop-GUI (ttkbootstrap) + Web Companion PWA** | Keine (Nur Headless-CLI) | Nur Web-Browser-Portal | Reichhaltiger Track-Browser | Keine (Nur Headless-CLI) |
-| **4. Multi-Format-Ingestion** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (Nativ)** | Nur VCF/BCF (Erfordert Konvertierungsskripte) | Nur VCF (Strenge Formatvorgaben) | Nur BAM/VCF-Ansicht (Keine Konvertierung) | Nur VCF |
-| **5. Offline-Allelfrequenz-Engine** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (Schneller lokaler Lookup)** | Erfordert manuelle Tabix-Einrichtung & große VCFs | Abhängig von externen APIs | Entfernte Daten-Streams | Große lokale Cache-Dateien (~20–50 GB) |
-| **6. Cython-Hotpath-Beschleunigung** | `INV-ACCEL-06` | **Optionale kompilierte C-Hotpaths (5x) + Fallback** | Native C/C++ Binaries | Remote-Cloud-Cluster | Java-Laufzeit | Perl / Java Laufzeit |
-| **7. Multi-Format-Berichtsexport** | `INV-EXPORT-07` | **Erhalt von FORMAT-Metriken; VCF, CSV, Excel, PDF** | Nur VCF / TSV | PDF / Excel (Oft kostenpflichtig/SaaS) | Nur Screenshot / BED-Export | VCF / TXT tabellarische Ausgabe |
-| **8. Unprivilegierte Ausführung** | `INV-UNPRIV-08` | **Strikte RunAsInvoker (Keine Admin-Rechte nötig)** | Standard-Benutzer-CLI | Web-Browser-Client | Standard-Benutzeranwendung | Standard-Benutzer-CLI |
-| **9. Klare RUO-Abgrenzung** | `INV-COMPLY-09` | **Striktes Research Use Only (IVDR EU 2017/746 Abgrenzung)** | Forschungs-Bioinformatik | Oft uneindeutige klinische Aussagen | Forschungssoftware | Forschungssoftware |
-| **10. Sicherheits-SLA & CI-Matrix** | `INV-SLA-10` | **48h Reaktions-SLA / Multi-OS CI-Matrix** | Community-Mailingliste | Kommerzielles Hersteller-SLA | Akademische / GitHub-Wartung | Akademische Release-Zyklen |
+| Technische Dimension | Governance-Invariante | VFDistiller |
+|:---|:---:|:---:|
+| **1. Lokale Verarbeitung und Online-Annotation** | `INV-LOCAL-01` | **Lokale Dateien und SQLite; konfigurierbare externe Variantenabfragen** |
+| **2. Locus- & rsID-Log-Redaktion** | `INV-PRIVACY-02` | **Integriert (`redact_for_logfile` schützt Privatsphäre)** |
+| **3. Interaktive GUI & PWA Companion** | `INV-INSPECT-03` | **Desktop-GUI (ttkbootstrap) + Web Companion PWA** |
+| **4. Multi-Format-Ingestion** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (Nativ)** |
+| **5. Offline-Allelfrequenz-Engine** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (Schneller lokaler Lookup)** |
+| **6. Cython-Hotpath-Beschleunigung** | `INV-ACCEL-06` | **Optionale kompilierte C-Hotpaths (5x) + Fallback** |
+| **7. Multi-Format-Berichtsexport** | `INV-EXPORT-07` | **Erhalt von FORMAT-Metriken; VCF, CSV, Excel, PDF** |
+| **8. Unprivilegierte Ausführung** | `INV-UNPRIV-08` | **Strikte RunAsInvoker (Keine Admin-Rechte nötig)** |
+| **9. Klare RUO-Abgrenzung** | `INV-COMPLY-09` | **Striktes Research Use Only (IVDR EU 2017/746 Abgrenzung)** |
+| **10. Sicherheits-SLA & CI-Matrix** | `INV-SLA-10` | **48h Reaktions-SLA / Multi-OS CI-Matrix** |
 
 ---
 
@@ -275,13 +257,13 @@ flowchart TD
 |                                                v                                                 |
 |  [SICHT 4: AIR-GAP-PERIMETER, RUNASINVOKER NON-ELEVATION & ZERO-COPYLEFT-GOVERNANCE]             |
 |  +--------------------------------------------------------------------------------------------+  |
-|  | • 100% Local-First / Zero-Egress: Sämtliche genetische Rohdaten bleiben lokal (INV-LOCAL-01)  |  |
+|  | • Lokale Dateien und SQLite; Online-Annotation sendet Variantendaten (INV-LOCAL-01)         |  |
 |  | • Automatische Log-Redaktion: redact_for_logfile schwärzt genomische Loci & rsIDs (INV-PRIV) |  |
 |  | • RunAsInvoker-Modus: Unprivilegierte Ausführung ohne UAC-Elevation oder Root (INV-UNPRIV)   |  |
 |  | • Zero-Copyleft-Isolation: Nutzerdaten frei von AGPL-Copyleft-Verpflichtungen                 |  |
 |  | • Dynamische Verlinkung: pystray-System-Tray-Konformität gemäß LGPLv3 Abschnitt 4            |  |
 |  | • Research Use Only (RUO): Nicht-klinische Forschungsgrenze (IVDR EU 2017/746, § 521 BGB)    |  |
-|  | • Sicherheits-SLA: Verbindliche 48h-SLA & security@biotec-line.org Kontakt (INV-SLA-10)       |  |
+|  | • Sicherheits-SLA: Angestrebte 48h-SLA & kontakt@lukas-geiger-ai.de Kontakt (INV-SLA-10)       |   |
 |  +--------------------------------------------------------------------------------------------+  |
 +==================================================================================================+
 ```
@@ -497,7 +479,7 @@ Sicherheit und Schutz genetischer Daten sind fundamentale Pfeiler:
 - **Lokale Verarbeitung und Online-Annotation:** Dateiverarbeitung und SQLite-Speicherung erfolgen lokal. Aktivierte Annotationsdienste erhalten Variantenkennungen, Positionen und Referenz-/Alternativallele.
 - **Automatische Log-Redaktion:** Vom `MultiSinkLogger` geschriebene Protokolle werden über `redact_for_logfile` automatisch von Chromosomenkoordinaten, rsIDs und Dateipfaden bereinigt.
 - **48-Stunden Sicherheits-SLA:** Jede gemeldete Schwachstelle erhält innerhalb von 48 Stunden eine Eingangsbestätigung sowie eine Triage-Einstufung innerhalb von 5 Werktagen.
-- **Meldewege:** Meldungen bitte über GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) oder per E-Mail an `security@biotec-line.org` bzw. `security@open-bricks.org`. Siehe [`SECURITY.md`](SECURITY.md).
+- **Meldewege:** Meldungen bitte über GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) oder per E-Mail an `kontakt@lukas-geiger-ai.de`. Siehe [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -531,4 +513,4 @@ VFDistiller wurde am 12.04.2026 aus dem Microsoft Store zurückgezogen und wird 
 - **Copyright (C) 2026 Lukas Geiger** (c/o Um:bruch Think Tank)
 - Verwaltet unter der **[biotec-line](https://github.com/biotec-line)** Bioinformatik-Organisation im **[open-bricks](https://github.com/open-bricks)** Dachökosystem.
 - Vollständiger Lizenztext: [LICENSE](LICENSE) • Rechtliche Hinweise: [NOTICE](NOTICE) • Level 1 SBOM: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- Unentgeltliche Open-Source-Schenkung (§§ 516 ff. BGB). Gesetzliche Haftung auf Vorsatz und grobe Fahrlässigkeit beschränkt (§ 521 BGB, AGPL-3.0 §§ 15–17). Verbindliche 48h Security Response SLA gemäß INV-SLA-10. Nutzung auf eigenes Risiko.
+- Unentgeltliche Open-Source-Schenkung (§§ 516 ff. BGB). Gesetzliche Haftung auf Vorsatz und grobe Fahrlässigkeit beschränkt (§ 521 BGB, AGPL-3.0 §§ 15–17). Angestrebte 48h Security Response SLA gemäß INV-SLA-10. Nutzung auf eigenes Risiko.

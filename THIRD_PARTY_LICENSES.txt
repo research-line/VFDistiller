@@ -43,7 +43,7 @@ All 10 architectural and runtime governance invariants are confirmed:
 - INV-EXPORT-07: Format Preservation & Multi-Report Generation (CSV, Excel, PDF, VCF FORMAT metrics)
 - INV-UNPRIV-08: Unprivileged User-Mode Operation (RunAsInvoker non-elevation principle)
 - INV-COMPLY-09: Strict Research Use Only Boundary (RUO — non-clinical, not an IVD medical device)
-- INV-SLA-10: 48h Response, 5-Day Triage SLA (coordinated disclosure via security@open-bricks.org)
+- INV-SLA-10: 48h Response, 5-Day Triage SLA (coordinated disclosure via kontakt@lukas-geiger-ai.de)
 
 ## Zero-Copyleft Contagion for Genomic Research Data
 
