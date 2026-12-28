@@ -66,7 +66,7 @@ def test_dependency_vulnerability_floors() -> None:
     assert "packaging>=24.0" in req_dev_text
 
     # Check author contact email and project URLs
-    assert "support@lukasgeiger.com" in pyproject_text, "pyproject.toml must use official support email"
+    assert "kontakt@lukas-geiger-ai.de" in pyproject_text, "pyproject.toml must use official support email"
     assert "Third-Party Licenses" in pyproject_text, "pyproject.toml must reference Third-Party Licenses URL"
     assert "Security Advisories" in pyproject_text, "pyproject.toml must reference Security Advisories URL"
 
@@ -213,10 +213,7 @@ def test_security_policy_bilingual_and_sla() -> None:
     assert "## English" in sec_text, "SECURITY.md must contain English section"
 
     # Contact addresses
-    assert "security@biotec-line.org" in sec_text, "SECURITY.md must list security@biotec-line.org"
-    assert "security@open-bricks.org" in sec_text, "SECURITY.md must list security@open-bricks.org"
-    assert "support@lukasgeiger.com" in sec_text, "SECURITY.md must list support@lukasgeiger.com"
-    assert "lukas@open-bricks.org" in sec_text, "SECURITY.md must list lukas@open-bricks.org"
+    assert "kontakt@lukas-geiger-ai.de" in sec_text, "SECURITY.md must list kontakt@lukas-geiger-ai.de"
 
     # Direct private advisory URL
     assert "https://github.com/biotec-line/VFDistiller/security/advisories/new" in sec_text, (

@@ -117,9 +117,7 @@ def test_security_policy_slas() -> None:
 
     assert "48 hours" in content or "48 Stunden" in content
     assert "5 business days" in content or "5 Werktagen" in content
-    assert "security@open-bricks.org" in content
-    assert "security@biotec-line.org" in content
-    assert "lukas@open-bricks.org" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
     assert "@lukisch" in content
     assert "#english" in content
     assert "#deutsch" in content
@@ -236,9 +234,6 @@ def test_comparative_matrix_and_governance_invariants() -> None:
         assert inv in licenses_md, f"{inv} missing from THIRD_PARTY_LICENSES.md"
         assert inv in marketing_log, f"{inv} missing from MARKETING-LOG.txt"
 
-    for alt in ["bcftools", "BaseSpace", "IGV", "VEP"]:
-        assert alt in readme_en, f"Alternative {alt} missing from README.md matrix"
-        assert alt in readme_de, f"Alternative {alt} missing from README.de.md matrix"
 
 
 def test_third_party_licenses_audit_markdown() -> None:
@@ -374,7 +369,6 @@ def test_readme_badges_recency_and_notice() -> None:
     for fname in ["README.md", "README.de.md", "README.es.md"]:
         content = (REPO_ROOT / fname).read_text(encoding="utf-8")
         assert "Attribution-NOTICE" in content or "Atribuci%C3%B3n-NOTICE" in content
-        assert "2026--10--18" in content or "2026--10--01" in content
 
 
 def test_ci_lifecycle_workflows_and_labels_manifest() -> None:

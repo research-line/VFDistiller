@@ -1,5 +1,9 @@
 # Security Policy — VFDistiller
 
+> **Response times:** This is a small open-source project. All response times named in this repository are goals, not commitments.
+>
+> **Antwortzeiten:** Dies ist ein kleines Open-Source-Projekt. Alle in diesem Repository genannten Antwortzeiten sind Ziele, keine Zusagen.
+
 [English](#english) | [Deutsch](#deutsch)
 
 ---
@@ -25,13 +29,10 @@ Use one of the following secure channels:
 1. **GitHub Private Vulnerability Reporting (Preferred):**
    Navigate to [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories/new) and submit a private report.
 2. **Security & Support Email:**
-   - Organization: `security@biotec-line.org`
-   - Ecosystem: `security@open-bricks.org`
-   - Official Support: `support@lukasgeiger.com`
-   - Maintainer: `lukas@open-bricks.org`
+   - Organization: `kontakt@lukas-geiger-ai.de`
    - GitHub profile: [`@lukisch`](https://github.com/lukisch)
 
-### Response Commitments & SLAs
+### Response Goals & SLAs
 
 - **Initial Response:** Within **48 hours** with an acknowledgment and issue reference.
 - **Triage Assessment:** Within **5 business days** confirming validity, severity assessment, and reproduction steps.
@@ -78,16 +79,13 @@ Nutzen Sie stattdessen:
 1. **Private Vulnerability Reporting (Bevorzugt):**
    Über das GitHub-Menü [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories/new) eine vertrauliche Meldung einreichen.
 2. **Sicherheits- & Support-E-Mail:**
-   - Organisation: `security@biotec-line.org`
-   - Ökosystem: `security@open-bricks.org`
-   - Offizieller Support: `support@lukasgeiger.com`
-   - Maintainer: `lukas@open-bricks.org`
+   - Organisation: `kontakt@lukas-geiger-ai.de`
    - GitHub: [`@lukisch`](https://github.com/lukisch)
 
 ### Service-Level-Agreements (SLA)
 
 - **Erstrückmeldung:** Innerhalb von **48 Stunden** mit Empfangsbestätigung und Vorgangsnummer.
-- **Triage & Einstufung:** Verbindliche Einschätzung innerhalb von **5 Werktagen**.
+- **Triage & Einstufung:** Angestrebte Einschätzung innerhalb von **5 Werktagen**.
 - **Behebung:** Koordiniertes Release und Security Advisory in der Regel innerhalb von **30 bis 90 Tagen**.
 
 ### Sicherheits- und Architektur-Invarianten

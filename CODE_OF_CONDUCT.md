@@ -27,7 +27,7 @@ Inakzeptables Verhalten umfasst:
 ### Durchsetzung
 
 Fälle von missbräuchlichem Verhalten können dem Projektteam unter
-**lukas@geiger.sh** gemeldet werden. Alle Beschwerden werden geprüft und untersucht.
+**kontakt@lukas-geiger-ai.de** gemeldet werden. Alle Beschwerden werden geprüft und untersucht.
 
 ---
 
@@ -57,7 +57,7 @@ Unacceptable behavior includes:
 ### Enforcement
 
 Instances of abusive behavior may be reported to the project team at
-**lukas@geiger.sh**. All complaints will be reviewed and investigated.
+**kontakt@lukas-geiger-ai.de**. All complaints will be reviewed and investigated.
 
 ---
 

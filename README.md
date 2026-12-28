@@ -9,12 +9,8 @@
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Standards: VCF 4.2 | gVCF](https://img.shields.io/badge/Standards-VCF%204.2%20%7C%20gVCF-teal?style=flat)](https://samtools.github.io/hts-specs/)
 [![Genome Builds: GRCh37 | GRCh38](https://img.shields.io/badge/Genome%20Builds-GRCh37%20%7C%20GRCh38-purple?style=flat)](https://www.ncbi.nlm.nih.gov/genome/guide/human/)
-[![Tests: 222 passed](https://img.shields.io/badge/Tests-222%20passed-success?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Security: 48h SLA](https://img.shields.io/badge/Security-48h%20SLA-blue?style=flat&logo=shield)](SECURITY.md)
 [![Privacy: Local files / Online annotation](https://img.shields.io/badge/Privacy-Local%20files%20%7C%20Online%20annotation-blue?style=flat)](PRIVACY_POLICY.md)
 [![Runtime: RunAsInvoker](https://img.shields.io/badge/Runtime-RunAsInvoker-green?style=flat)](SECURITY.md)
-[![Verified: 2026-10-18](https://img.shields.io/badge/Verified-2026--10--18-blue.svg)](SECURITY.md)
-[![Third-Party: Audited](https://img.shields.io/badge/Third--Party-Audited-blueviolet?style=flat)](THIRD_PARTY_LICENSES.md)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-Active-indigo?style=flat)](MARKETING-LOG.txt)
 [![LLM Ready](https://img.shields.io/badge/LLM%20Ready-llms.txt-orange?style=flat)](llms.txt)
 
@@ -34,7 +30,7 @@
 1. [Overview](#1-overview)
 2. [Key Capabilities](#2-key-capabilities)
 3. [Target Personas & Discoverability](#3-target-personas--discoverability)
-4. [Comparative Matrix vs. Alternatives](#4-comparative-matrix-vs-alternatives)
+4. [At a glance](#4-comparative-matrix-vs-alternatives)
 5. [Governance & Runtime Invariants](#5-governance--runtime-invariants)
 6. [Pipeline Architecture & Dataflow](#6-pipeline-architecture--dataflow)
 7. [Multi-Format Ingestion & Build Detection](#7-multi-format-ingestion--build-detection)
@@ -105,22 +101,10 @@ VFDistiller is engineered to solve genomic data filtering and variant annotation
 
 | Persona ID | Target Audience | Primary Need | Key VFDistiller Architectural Solution |
 |---|---|---|---|
-| `[PERSONA-01]` | **Clinical Geneticists & Molecular Pathologists (Research)** | Rapid desktop triage and variant prioritization for rare disease and somatic research cases without cloud dependencies. | Local desktop analysis with gnomAD LightDB; online sources depend on configuration. |
+| `[PERSONA-01]` | **Genetics & Molecular Pathology Researchers** | Rapid desktop triage and variant prioritization for rare disease and somatic research cases on a local workstation. | Local desktop analysis with gnomAD LightDB; online sources depend on configuration. |
 | `[PERSONA-02]` | **Bioinformatics Core Facility Engineers & Pipeline Developers** | Converting between consumer/raw data (23andMe, raw FASTA) and standard research VCF/gVCF formats on Windows workstations. | Streaming VCF/gVCF parsing without Unix tools (`bcftools`/`pysam`), automated GRCh37/GRCh38 build detection, 5x Cython acceleration, and clean PEP 621 Python architecture. |
 | `[PERSONA-03]` | **Rare Disease Researchers & Academic Genomic Analysts** | Transparent filtering by allele frequencies (AF < 0.007), read depth, pathogenicity thresholds, and gene whitelists. | Local-first SQLite indexing, custom gene list filtering, INFO field recycling, and multi-format export (Excel, PDF reports, annotated VCF) with preserved FORMAT metrics. |
-| `[PERSONA-04]` | **Privacy-Conscious Data Stewards & Offline Clinical Lab IT** | Review enabled annotation sources and the variant query data sent to each service. | Local desktop analysis with gnomAD LightDB; online sources depend on configuration. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
-
-### High-Intent Search Queries
-
-To facilitate discoverability across scientific repositories, package managers, and search engines:
-- `local-first VCF variant annotation desktop tool Windows` — Local genetic variant filtering and annotation GUI.
-- `offline gnomAD allele frequency lookup SQLite GUI` — Local SQLite-backed allele frequency annotation without web calls.
-- `23andMe raw data to annotated VCF converter python` — Direct conversion of direct-to-consumer genotyping text files to research VCF.
-- `gVCF streaming parser without bcftools pysam dependencies` — Windows-compatible genomic VCF parser.
-- `research-grade genetic variant filtering tool CADD ClinVar` — Prioritize SNVs and indels by CADD score and ClinSig.
-- `local variant analysis with configurable online annotation` — File processing and SQLite storage are local. Enabled annotation services receive variant identifiers, positions and reference/alternate alleles.
-- `VCF format metrics preservation multi-sample export excel pdf` — Export filtered variant tables to Excel and PDF with DP/GQ metrics.
-- `Cython accelerated VCF parser bioinformatics desktop workstation` — High-performance compiled C-extensions for variant processing.
+| `[PERSONA-04]` | **Privacy-Conscious Data Stewards & Research Lab IT** | Review enabled annotation sources and the variant query data sent to each service. | Local desktop analysis with gnomAD LightDB; online sources depend on configuration. `redact_for_logfile`, `RunAsInvoker`, Research Use Only. |
 
 ---
 
@@ -129,22 +113,20 @@ To facilitate discoverability across scientific repositories, package managers, 
 <a id="comparative-matrix-vs-alternatives"></a>
 <a id="4-vergleichsmatrix-gegenueber-alternativen"></a>
 <a id="vergleichsmatrix-gegenueber-alternativen"></a>
-## 4. Comparative Matrix vs. Alternatives
+## 4. At a glance
 
-The following matrix compares VFDistiller against existing bioinformatics tools and platforms across 10 technical dimensions directly mapped to our governance invariants:
-
-| Technical Dimension | Governance Invariant | VFDistiller | Unix Shell Pipelines (bcftools/samtools) | Cloud Variant Portals (BaseSpace/VarSome) | Desktop Browsers (IGV) | Annotation Engines (VEP / SnpEff CLI) |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1. Local processing and online annotation** | `INV-LOCAL-01` | **Local files and SQLite; configurable external variant queries** | High (Local CLI execution) | Low (Mandatory cloud upload of raw genetic data) | High (Local file viewing) | High (Local cache execution) |
-| **2. Locus & rsID Log Redaction** | `INV-PRIVACY-02` | **Built-in (`redact_for_logfile` protects privacy)** | None (Loci printed to stdout/stderr logs) | Risk (Query coordinates logged on remote servers) | None (Raw coordinate sessions saved locally) | None (Unmasked logging) |
-| **3. Interactive GUI & PWA Companion** | `INV-INSPECT-03` | **Desktop GUI (ttkbootstrap) + Web Companion PWA** | None (Headless CLI only) | Web browser portal only | Rich genome track browser | None (Headless CLI only) |
-| **4. Multi-Format Ingestion** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (Native)** | VCF/BCF only (Requires custom conversion scripts) | VCF only (Strict formatting requirements) | BAM/VCF viewing only (No conversion) | VCF only |
-| **5. Offline Allele Frequency Engine** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (Fast local lookup)** | Requires manual tabix setup & large VCFs | Cloud-dependent API queries | Remote resource streams | Large local cache files (~20–50 GB) |
-| **6. Cython Hotpath Acceleration** | `INV-ACCEL-06` | **Optional compiled C-hotpaths (5x speedup) + fallback** | Native C/C++ binary | Remote cloud compute cluster | Java runtime | Perl / Java runtime |
-| **7. Multi-Format Report Export** | `INV-EXPORT-07` | **Preserved FORMAT metrics; VCF, CSV, Excel, PDF** | VCF / TSV only | PDF / Excel (Often behind commercial paywall) | Screenshot / BED export only | VCF / TXT tabular output |
-| **8. Unprivileged Execution** | `INV-UNPRIV-08` | **Strict RunAsInvoker (Zero admin/root required)** | Standard user CLI | Web browser client | Standard user application | Standard user CLI |
-| **9. Explicit RUO Boundary** | `INV-COMPLY-09` | **Strict Research Use Only (IVDR EU 2017/746 demarcation)** | Research bioinformatics tools | Often ambiguous clinical claims | Research software | Research software |
-| **10. Security SLA & CI Matrix** | `INV-SLA-10` | **48h Response SLA / Multi-OS CI Matrix** | Community mailing list | Commercial vendor SLA | Academic / GitHub maintenance | Academic release cycles |
+| Technical Dimension | Governance Invariant | VFDistiller |
+|:---|:---:|:---:|
+| **1. Local processing and online annotation** | `INV-LOCAL-01` | **Local files and SQLite; configurable external variant queries** |
+| **2. Locus & rsID Log Redaction** | `INV-PRIVACY-02` | **Built-in (`redact_for_logfile` protects privacy)** |
+| **3. Interactive GUI & PWA Companion** | `INV-INSPECT-03` | **Desktop GUI (ttkbootstrap) + Web Companion PWA** |
+| **4. Multi-Format Ingestion** | `INV-CONVERT-04` | **VCF v4.2, gVCF, 23andMe, FASTA (Native)** |
+| **5. Offline Allele Frequency Engine** | `INV-OFFLINE-05` | **gnomAD LightDB SQLite (Fast local lookup)** |
+| **6. Cython Hotpath Acceleration** | `INV-ACCEL-06` | **Optional compiled C-hotpaths (5x speedup) + fallback** |
+| **7. Multi-Format Report Export** | `INV-EXPORT-07` | **Preserved FORMAT metrics; VCF, CSV, Excel, PDF** |
+| **8. Unprivileged Execution** | `INV-UNPRIV-08` | **Strict RunAsInvoker (Zero admin/root required)** |
+| **9. Explicit RUO Boundary** | `INV-COMPLY-09` | **Strict Research Use Only (IVDR EU 2017/746 demarcation)** |
+| **10. Security SLA & CI Matrix** | `INV-SLA-10` | **48h Response SLA / Multi-OS CI Matrix** |
 
 ---
 
@@ -166,7 +148,7 @@ VFDistiller is architected and maintained according to ten foundational governan
 - **`INV-EXPORT-07` (Format Preservation & Multi-Report Generation):** VCF exports preserve original sample FORMAT metrics (DP, GQ, AD, PL) and multi-sample integrity, with flexible export to CSV, Excel (.xlsx), and PDF reports.
 - **`INV-UNPRIV-08` (Unprivileged User-Mode Operation — `RunAsInvoker`):** The application runs entirely within unprivileged user space, requiring zero administrative elevation, root rights, or UAC elevation.
 - **`INV-COMPLY-09` (Strict Research Use Only Boundary — RUO):** Clear and explicit legal boundaries affirming the application is a research and bioinformatics tool, NOT an in-vitro diagnostic medical device under IVDR (EU) 2017/746 and NOT certified for clinical diagnosis.
-- **`INV-SLA-10` (Open-Source Governance, 48h Security SLA & Test Coverage):** Free open-source distribution under AGPL-3.0-or-later, comprehensive third-party license audit, committed 48-hour security response SLA, and automated regression test suites.
+- **`INV-SLA-10` (Open-Source Governance, 48h Security SLA & Test Coverage):** Free open-source distribution under AGPL-3.0-or-later, comprehensive third-party license audit, targeted 48-hour security response SLA, and automated regression test suites.
 
 ---
 
@@ -263,13 +245,13 @@ flowchart TD
 |                                                v                                                 |
 |  [VIEW 4: AIR-GAP PERIMETER, RUNASINVOKER NON-ELEVATION & ZERO-COPYLEFT GOVERNANCE]             |
 |  +--------------------------------------------------------------------------------------------+  |
-|  | • 100% Local-First / Zero-Egress: All raw genetic data stays on user workstation (INV-LOCAL-01)|  |
+|  | • Local files and SQLite; online annotation sends variant query data (INV-LOCAL-01)         |  |
 |  | • Automated Log Redaction: redact_for_logfile strips genomic loci & rsIDs (INV-PRIVACY-02)   |  |
 |  | • RunAsInvoker Mode: Unprivileged execution without UAC elevation or admin rights (INV-UNPRIV)|  |
 |  | • Zero-Copyleft Isolation: User genomic data exempt from AGPL copyleft obligations            |  |
 |  | • Dynamic Linking Assurance: pystray system tray compliance under LGPLv3 Section 4           |  |
 |  | • Research Use Only (RUO): Non-clinical research boundary (IVDR EU 2017/746, § 521 BGB)      |  |
-|  | • Security Response SLA: Binding 48h SLA & security@biotec-line.org contact (INV-SLA-10)     |  |
+|  | • Security Response SLA: Targeted 48h SLA & kontakt@lukas-geiger-ai.de contact (INV-SLA-10)     | |
 |  +--------------------------------------------------------------------------------------------+  |
 +==================================================================================================+
 ```
@@ -483,7 +465,7 @@ Security and genetic privacy are fundamental to VFDistiller's architecture:
 - **Local processing and online annotation:** File processing and SQLite storage are local. Enabled annotation services receive variant identifiers, positions and reference/alternate alleles.
 - **Automated Log Redaction:** Persistent logs generated by `MultiSinkLogger` automatically scrub chromosome positions, rsIDs, and patient filepaths via `redact_for_logfile`.
 - **48-Hour Security Response SLA:** All reported security vulnerabilities receive an initial response within 48 hours and a triage assessment within 5 business days.
-- **Private Reporting:** Report vulnerabilities via GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) or email `security@biotec-line.org` / `security@open-bricks.org`. For full details, see [`SECURITY.md`](SECURITY.md).
+- **Private Reporting:** Report vulnerabilities via GitHub [Security Advisories](https://github.com/biotec-line/VFDistiller/security/advisories) or email `kontakt@lukas-geiger-ai.de`. For full details, see [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -517,4 +499,4 @@ VFDistiller was withdrawn from the Microsoft Store on 2026-04-12 and is distribu
 - **Copyright (C) 2026 Lukas Geiger** (c/o Um:bruch Think Tank)
 - Maintained under the **[biotec-line](https://github.com/biotec-line)** bioinformatics organization within the **[open-bricks](https://github.com/open-bricks)** ecosystem.
 - Full license terms: [LICENSE](LICENSE) • Legal disclaimer: [NOTICE](NOTICE) • Level 1 SBOM: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- Unpaid open-source donation (§§ 516 ff. BGB). Statutory liability is limited to intent and gross negligence in accordance with § 521 BGB and §§ 15–17 AGPL-3.0. Binding 48h Security Response SLA under INV-SLA-10. Use at own risk.
+- Unpaid open-source donation (§§ 516 ff. BGB). Statutory liability is limited to intent and gross negligence in accordance with § 521 BGB and §§ 15–17 AGPL-3.0. Targeted 48h Security Response SLA under INV-SLA-10. Use at own risk.
